@@ -23,7 +23,10 @@ function App() {
   return currentUser ? (
     <Dashboard
       currentUser={currentUser}
-      onLogout={() => setCurrentUser(null)}
+      onLogout={() => {
+          localStorage.removeItem("wb_token");
+          setCurrentUser(null);
+      }}
     />
   ) : (
     <Login onLoginSuccess={(user) => setCurrentUser(user)} />

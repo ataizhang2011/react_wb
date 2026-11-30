@@ -15,10 +15,11 @@ export default function Login({ onLoginSuccess }) {
     try {
       const res = await api.post("/login", { user, pass });
       if (res.data.status === "success") {
+        localStorage.setItem("wb_token", res.data.token);
         onLoginSuccess(res.data.data);
       }
     } catch (err) {
-      setError(err.response?.data?.message || "Error al iniciar sesión");
+      setError(err.response?.data?.detail || err.response?.data?.message || "Error al iniciar sesión");      
     } finally {
       setLoading(false);
     }

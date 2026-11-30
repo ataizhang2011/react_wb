@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api";
+import AITaskGenerator from "./AITaskGenerator";
 
 const TIPOS = ["frontend", "backend", "diseñado", "fotografia", "database"];
 
@@ -74,10 +75,11 @@ export default function Dashboard({ currentUser, onLogout }) {
     }
   };
 
-  const handleLogout = async () => {
-    await api.post("/logout");
+  const handleLogout = () => {
+    localStorage.removeItem("wb_token");
     onLogout();
   };
+
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
@@ -89,10 +91,11 @@ export default function Dashboard({ currentUser, onLogout }) {
           </div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900">
             WorkingBetter{" "}
-            <span className="text-xs font-medium bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full ml-1">
-              React + Flask
+            <span className="text-xs font-medium bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full ml-1">
+              React + FastAPI + AI
             </span>
           </h1>
+
         </div>
         <div className="flex items-center gap-4">
           <span className="text-sm text-slate-600">
@@ -109,6 +112,8 @@ export default function Dashboard({ currentUser, onLogout }) {
       </header>
 
       <main className="max-w-7xl mx-auto p-6">
+        {/* New: AI-powered task breakdown panel */}
+        <AITaskGenerator onTasksSaved={() => cargarDatos(filtroUsuario)} />
         {/* Action Bar: Add Task + Member Filter*/}
         <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs mb-6 flex flex-col lg:flex-row gap-4 justify-between items-center">
           <form
