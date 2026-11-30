@@ -1,5 +1,6 @@
 import { useState } from "react";
 import api from "../api";
+import { GoogleLogin } from "@react-oauth/google";
 
 export default function Login({ onLoginSuccess }) {
   const [user, setUser] = useState("");
@@ -19,7 +20,32 @@ export default function Login({ onLoginSuccess }) {
         onLoginSuccess(res.data.data);
       }
     } catch (err) {
-      setError(err.response?.data?.detail || err.response?.data?.message || "Error al iniciar sesión");      
+      setError(
+        err.response?.data?.detail ||
+          err.response?.data?.message ||
+          "Error al iniciar sesión"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 处理 Google 登录回调（必须放在 return 外面）
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setError("");
+    setLoading(true);
+    try {
+      const res = await api.post("/auth/google", {
+        credential: credentialResponse.credential,
+      });
+      if (res.data.status === "success") {
+        localStorage.setItem("wb_token", res.data.token);
+        onLoginSuccess(res.data.data);
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.detail || "Error al iniciar sesión con Google"
+      );
     } finally {
       setLoading(false);
     }
@@ -91,6 +117,25 @@ export default function Login({ onLoginSuccess }) {
           {loading ? "Entrando..." : "Iniciar Sesión"}
         </button>
       </form>
+
+      {/* 分隔线 + Google OAuth2 登录按钮 */}
+      <div
+        style={{
+          margin: "20px 0",
+          textAlign: "center",
+          color: "#888",
+          fontSize: "13px",
+        }}
+      >
+        — o continúa con —
+      </div>
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <GoogleLogin
+          onSuccess={handleGoogleSuccess}
+          onError={() => setError("Fallo la autenticación con Google")}
+          useOneTap
+        />
+      </div>
     </div>
   );
 }
